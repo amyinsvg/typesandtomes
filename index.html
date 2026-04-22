@@ -136,7 +136,7 @@
       inset: 0;
       z-index: 50;
       display: flex;
-      align-items: flex-end;
+      align-items: center;
       justify-content: center;
       pointer-events: none;
       opacity: 0;
@@ -159,16 +159,18 @@
       max-width: 1060px;
       max-height: 80vh;
       background: var(--bg);
-      border-radius: 24px 24px 0 0;
+      border-radius: 24px;
       padding: 36px 52px 36px;
-      transform: translateY(100%);
-      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateY(40px);
+      opacity: 0;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
       overflow: hidden;
       display: flex;
       flex-direction: column;
     }
     .about-overlay.active .about-panel {
       transform: translateY(0);
+      opacity: 1;
     }
     .about-header {
       display: flex;
@@ -245,7 +247,7 @@
       inset: 0;
       z-index: 50;
       display: flex;
-      align-items: flex-end;
+      align-items: center;
       justify-content: center;
       pointer-events: none;
       opacity: 0;
@@ -268,16 +270,18 @@
       max-width: 1120px;
       max-height: 85vh;
       background: var(--bg);
-      border-radius: 24px 24px 0 0;
+      border-radius: 24px;
       padding: 32px 48px 28px;
-      transform: translateY(100%);
-      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateY(40px);
+      opacity: 0;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
     }
     .shop-overlay.active .shop-panel {
       transform: translateY(0);
+      opacity: 1;
     }
     .shop-header {
       display: flex;
@@ -373,7 +377,7 @@
       inset: 0;
       z-index: 55;
       display: flex;
-      align-items: flex-end;
+      align-items: center;
       justify-content: center;
       pointer-events: none;
       opacity: 0;
@@ -396,16 +400,18 @@
       max-width: 1060px;
       height: 85vh;
       background: var(--bg);
-      border-radius: 24px 24px 0 0;
+      border-radius: 24px;
       padding: 32px 48px 40px;
-      transform: translateY(100%);
-      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateY(40px);
+      opacity: 0;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
       overflow: hidden;
       display: flex;
       flex-direction: column;
     }
     .product-overlay.active .product-panel {
       transform: translateY(0);
+      opacity: 1;
     }
     .product-close-row {
       display: flex;
@@ -445,23 +451,30 @@
       gap: 12px;
       padding-right: 8px;
     }
-    .product-photos::-webkit-scrollbar {
+    .product-photos::-webkit-scrollbar,
+    .product-info::-webkit-scrollbar {
       width: 4px;
     }
-    .product-photos::-webkit-scrollbar-track {
+    .product-photos::-webkit-scrollbar-track,
+    .product-info::-webkit-scrollbar-track {
       background: transparent;
     }
-    .product-photos::-webkit-scrollbar-thumb {
+    .product-photos::-webkit-scrollbar-thumb,
+    .product-info::-webkit-scrollbar-thumb {
       background: var(--button-stroke);
       border-radius: 4px;
     }
-    .product-photos img {
+    .product-photos img,
+    .product-photo-placeholder {
       width: 100%;
       aspect-ratio: 1;
       object-fit: cover;
       border-radius: 12px;
       display: block;
       flex-shrink: 0;
+    }
+    .product-photo-placeholder {
+      background: rgba(56, 75, 61, 0.06);
     }
     /* Legacy gallery (for other products that still use slideshow) */
     .product-gallery-wrap {
@@ -518,7 +531,8 @@
       flex: 1;
       min-width: 0;
       padding-top: 0.5rem;
-      flex-shrink: 0;
+      overflow-y: auto;
+      padding-right: 8px;
     }
     .product-title {
       font-family: 'DM Mono', monospace;
@@ -577,7 +591,7 @@
       .product-panel {
         width: 100vw;
         padding: 24px 20px 28px;
-        border-radius: 20px 20px 0 0;
+        border-radius: 20px;
       }
     }
 
@@ -587,7 +601,7 @@
       inset: 0;
       z-index: 60;
       display: flex;
-      align-items: flex-end;
+      align-items: center;
       justify-content: center;
       pointer-events: none;
       opacity: 0;
@@ -610,14 +624,16 @@
       max-width: 720px;
       max-height: 82vh;
       background: var(--bg);
-      border-radius: 24px 24px 0 0;
+      border-radius: 24px;
       padding: 36px 52px 44px;
-      transform: translateY(100%);
-      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateY(40px);
+      opacity: 0;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
       overflow-y: auto;
     }
     .info-overlay.active .info-panel {
       transform: translateY(0);
+      opacity: 1;
     }
     .info-header {
       display: flex;
@@ -678,7 +694,7 @@
       inset: 0;
       z-index: 50;
       display: flex;
-      align-items: flex-end;
+      align-items: center;
       justify-content: center;
       pointer-events: none;
       opacity: 0;
@@ -701,14 +717,16 @@
       max-width: 900px;
       max-height: 88vh;
       background: var(--bg);
-      border-radius: 24px 24px 0 0;
+      border-radius: 24px;
       padding: 36px 52px 44px;
-      transform: translateY(100%);
-      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateY(40px);
+      opacity: 0;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
       overflow-y: auto;
     }
     .collab-overlay.active .collab-panel {
       transform: translateY(0);
+      opacity: 1;
     }
     .collab-header {
       display: flex;
@@ -802,6 +820,81 @@
       color: var(--text-primary);
       font-weight: 500;
     }
+
+    /* ── Shared list styles (used in collab + product overlays) ── */
+    .product-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 1.1em 0;
+    }
+    .product-list li {
+      font-family: 'DM Mono', monospace;
+      font-size: clamp(0.78rem, 1.1vw, 0.88rem);
+      font-weight: 400;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      padding-left: 18px;
+      position: relative;
+      margin-bottom: 6px;
+    }
+    .product-list li::before {
+      content: '·';
+      position: absolute;
+      left: 4px;
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+    .product-list li strong {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+    .product-list.numbered {
+      counter-reset: steps;
+    }
+    .product-list.numbered li {
+      padding-left: 24px;
+    }
+    .product-list.numbered li::before {
+      content: counter(steps) '.';
+      counter-increment: steps;
+      left: 0;
+      font-weight: 500;
+    }
+    .product-note {
+      font-family: 'DM Mono', monospace;
+      font-size: clamp(0.72rem, 1vw, 0.82rem);
+      font-style: italic;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin-bottom: 1.1em;
+    }
+    .product-section-title {
+      font-family: 'DM Mono', monospace;
+      font-size: clamp(0.82rem, 1.2vw, 0.95rem);
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-top: 20px;
+      margin-bottom: 10px;
+    }
+    /* Shop grid placeholder tile */
+    .shop-item-placeholder {
+      width: 100%;
+      aspect-ratio: 1;
+      background: rgba(56, 75, 61, 0.06);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+    .shop-item-placeholder span {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: clamp(1.1rem, 1.8vw, 1.4rem);
+      font-weight: 400;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
     .collab-inquire {
       display: inline-flex;
       align-items: center;
@@ -853,7 +946,7 @@
       .about-panel {
         width: 100vw;
         padding: 28px 24px 32px;
-        border-radius: 20px 20px 0 0;
+        border-radius: 20px;
       }
       .about-photos {
         gap: 8px;
@@ -861,7 +954,7 @@
       .shop-panel {
         width: 100vw;
         padding: 24px 20px 24px;
-        border-radius: 20px 20px 0 0;
+        border-radius: 20px;
       }
       .shop-grid {
         grid-template-columns: 1fr;
@@ -870,12 +963,12 @@
       .info-panel {
         width: 100vw;
         padding: 28px 24px 32px;
-        border-radius: 20px 20px 0 0;
+        border-radius: 20px;
       }
       .collab-panel {
         width: 100vw;
         padding: 28px 24px 32px;
-        border-radius: 20px 20px 0 0;
+        border-radius: 20px;
       }
     }
   </style>
@@ -889,7 +982,7 @@
   <main class="content">
     <img src="Website Final v2.png" alt="Types & Tomes logo" class="logo">
     <h1 class="site-title">Types & Tomes</h1>
-    <p class="tagline">A little shop for the for readers, typists, and crafters.</p>
+    <p class="tagline">A little shop for readers, typists, and crafters.</p>
     <nav class="buttons">
       <a href="#" class="btn" id="aboutBtn">ABOUT</a>
       <a href="#" class="btn" id="shopBtn">SHOP</a>
@@ -943,6 +1036,14 @@
           <img src="knotkit-1.png" alt="Make a Little Luck Knot DIY Kit">
           <figcaption><span>Make a Little Luck Knot DIY Kit — $20</span></figcaption>
         </figure>
+        <figure class="shop-item" data-open-product="productMadeToOrder">
+          <div class="shop-item-placeholder"><span>Made-to-Order</span></div>
+          <figcaption><span>Made-to-Order — from $15</span></figcaption>
+        </figure>
+        <figure class="shop-item" data-open-product="productCommissions">
+          <div class="shop-item-placeholder"><span>Commissions</span></div>
+          <figcaption><span>Commissions — from $22</span></figcaption>
+        </figure>
       </div>
       <div class="shop-footer">
         <div style="font-family:'DM Mono',monospace;font-size:clamp(0.78rem,1.1vw,0.88rem);color:var(--text-secondary);">Looking to host a workshop or brand activation? <a href="#" class="collab-link" style="color:var(--text-primary);text-decoration:underline;text-underline-offset:2px;">Let's collaborate →</a></div>
@@ -981,6 +1082,102 @@
   </div>
 
 
+  <!-- Product Detail: Made-to-Order -->
+  <div class="product-overlay" id="productMadeToOrder">
+    <div class="product-backdrop" data-close-product="productMadeToOrder"></div>
+    <div class="product-panel">
+      <div class="product-close-row">
+        <button class="product-close" data-close-product="productMadeToOrder">Close</button>
+      </div>
+      <div class="product-body">
+        <div class="product-photos">
+          <div class="product-photo-placeholder"></div>
+          <div class="product-photo-placeholder"></div>
+          <div class="product-photo-placeholder"></div>
+        </div>
+        <div class="product-info">
+          <p class="product-title">Made-to-Order</p>
+          <p class="product-desc">Saw something at the booth, missed it, or want another of a piece I've made before? I can remake most pieces I've sold at markets. Send a photo (from my Instagram, a screenshot, or your own) and I'll let you know if I have the materials on hand.</p>
+
+          <p class="product-section-title">Pricing</p>
+          <ul class="product-list">
+            <li>Bookmarks — from $15</li>
+            <li>Knot charms (wearable as keychains or bag charms) — from $18</li>
+            <li>Earrings — from $21</li>
+          </ul>
+          <p class="product-note">*Online orders include a small bump over market pricing — thanks for understanding as I pack and ship each piece individually.</p>
+          <p class="product-desc"><strong>Timeline:</strong> 1–2 weeks</p>
+
+          <p class="product-section-title">How it works</p>
+          <ol class="product-list numbered">
+            <li>Send a reference photo through the form below.</li>
+            <li>I'll reply within 2–3 days to confirm availability and timeline.</li>
+            <li>Payment in full to begin.</li>
+            <li>Piece ships once complete.</li>
+          </ol>
+
+          <p class="product-section-title">Good to know</p>
+          <ul class="product-list">
+            <li>Rush orders (under 2 weeks) add 30%.</li>
+            <li>If I need to source specific materials for your order, I'll confirm timing with you before starting.</li>
+            <li>Shipping calculated at checkout.</li>
+          </ul>
+
+          <a href="mailto:typesandtomes@gmail.com?subject=Made-to-Order Request" class="product-buy">Start your order →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product Detail: Commissions -->
+  <div class="product-overlay" id="productCommissions">
+    <div class="product-backdrop" data-close-product="productCommissions"></div>
+    <div class="product-panel">
+      <div class="product-close-row">
+        <button class="product-close" data-close-product="productCommissions">Close</button>
+      </div>
+      <div class="product-body">
+        <div class="product-photos">
+          <div class="product-photo-placeholder"></div>
+          <div class="product-photo-placeholder"></div>
+          <div class="product-photo-placeholder"></div>
+        </div>
+        <div class="product-info">
+          <p class="product-title">Commissions</p>
+          <p class="product-desc">Have an idea? Want a custom color, a specific knot, or something built around a book, a quote, or a keyboard you love? Let's make it together.</p>
+
+          <p class="product-section-title">Pricing</p>
+          <ul class="product-list">
+            <li>Custom bookmarks — from $22</li>
+            <li>Custom knot charms — from $28</li>
+            <li>Custom earrings — from $32</li>
+          </ul>
+          <p class="product-note">Includes one revision. Additional revisions or more complex pieces quoted as we go.</p>
+          <p class="product-desc"><strong>Timeline:</strong> 3–4 weeks</p>
+
+          <p class="product-section-title">How it works</p>
+          <ol class="product-list numbered">
+            <li>Send your idea through the form below.</li>
+            <li>I'll reply within 2–3 days to confirm scope, materials, and timeline.</li>
+            <li>Payment in full to begin.</li>
+            <li>I'll send progress updates as I work.</li>
+            <li>Piece ships once complete.</li>
+          </ol>
+
+          <p class="product-section-title">Good to know</p>
+          <ul class="product-list">
+            <li>Rush orders (under 2 weeks) add 30%.</li>
+            <li>If I need to source specific materials for your order, I'll confirm timing with you before starting.</li>
+            <li>Final pieces may vary slightly from references — that's part of the handmade nature.</li>
+            <li>Shipping calculated at checkout.</li>
+          </ul>
+
+          <a href="mailto:typesandtomes@gmail.com?subject=Commission Request" class="product-buy">Start your order →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Collaborations Overlay -->
   <div class="collab-overlay" id="collabOverlay">
     <div class="collab-backdrop" id="collabBackdrop"></div>
@@ -992,7 +1189,7 @@
       <div class="collab-body">
         <p>I host in-person Chinese knotting experiences in the San Francisco Bay Area and Sacramento for everything from in-store brand activations to hands-on workshops for teams. Sessions can be built around the traditional Good Luck Knot or tailored to a specific knot that fits your brand, product, or campaign. Every guest leaves with a finished charm they made themselves.</p>
 
-        <div class="collab-photos-placeholder">Photos coming soon</div>
+        <img src="collab-hero.jpg" alt="Chinese knotting workshop" style="width:100%;border-radius:12px;display:block;">
 
         <h3 class="collab-section-title">Brand Activations & In-Store Events</h3>
         <p>Pop-up knotting moments for brick-and-mortar stores, launches, and cultural programming.</p>
@@ -1007,7 +1204,7 @@
           <li>Outdoor and adventure retail — knot-tying is a natural fit for climbing, sailing, and camping brands</li>
           <li>Cultural moments that deserve more than a window display</li>
         </ul>
-        <p><strong>Format</strong> I set up a knotting station in your space for 3 to 4 hours. Customers drop in, tie a knot with me, and walk out with a finished charm. Expect to engage 30 to 60 guests in a typical afternoon depending on foot traffic.</p>
+        <p><strong>Format</strong> I set up a knotting station in your space for 3 to 4 hours. Customers drop in, tie a knot with me, and walk out with a finished charm. I expect to engage with 30 to 60 guests throughout the period depending on foot traffic.</p>
         <p><strong>What I bring</strong> All materials, signage, and a printed instruction zine for every guest. Custom cord colors, co-branded zines, and custom knot selection available as add-ons to align with your brand or campaign.</p>
         <p><strong>Investment</strong> Activations are priced based on format, duration, scale, and custom elements. Please inquire with your event details for a tailored quote.</p>
 
@@ -1023,15 +1220,13 @@
           <li>Client appreciation events</li>
           <li>Outdoor and adventure company offsites — a hands-on craft that ties into the culture of knots, rope, and the outdoors</li>
         </ul>
-        <p><strong>Format</strong> 60 to 90 minute in-person workshops at your space. I bring all materials — cord, o-rings, and a printed instruction zine for every participant. Groups of 10 to 30.</p>
+        <p><strong>Format</strong> 60 to 90 minute in-person workshops at your space. I bring all materials - cord, o-rings, and a printed instruction zine for every participant. Groups of 10 to 30.</p>
         <p><strong>Pricing</strong> Starts at $850 for groups up to 10. Larger groups, custom knots, and custom formats quoted on request.</p>
 
         <h3 class="collab-section-title">Booking</h3>
         <p>Lunar New Year dates book out by early December. For all other events, please inquire at least 3 weeks in advance. Available for in-person events in the San Francisco Bay Area and Sacramento.</p>
         <a href="mailto:typesandtomes@gmail.com" class="collab-inquire">Inquire →</a>
 
-        <h3 class="collab-section-title">Past Collaborations</h3>
-        <div class="collab-photos-placeholder">Logos and photos coming soon</div>
       </div>
     </div>
   </div>
