@@ -1,0 +1,20 @@
+# HEIC originals
+*.HEIC
+*.heic
+
+# Converted shop images folder
+shop_images/
+
+# Preview screenshots (not part of the site)
+preview-*.png
+mobile-*.png
+
+# Unused product images from old listings
+000020160006-2.jpg
+000020180004.jpg
+IMG_4821.jpg
+IMG_4822.jpg
+shop-*.jpg
+
+# macOS
+.DS_Store

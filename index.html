@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Types & Tomes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&family=DM+Mono:wght@300;400;500&family=Inclusive+Sans&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #F5F0EB;
+      --text-primary: #384B3D;
+      --text-secondary: #617564;
+      --button-stroke: rgba(0, 0, 0, 0.2);
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* ── Flying Object Layers (canvas) ── */
+    #layerBack, #layerFront {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    #layerBack  { z-index: 1; }
+    #layerFront { z-index: 9; }
+    #layerBack canvas, #layerFront canvas {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+    }
+
+    /* ── Main Content ── */
+    .content {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 60px 24px;
+    }
+
+    .logo {
+      width: 160px;
+      height: auto;
+      margin-bottom: 20px;
+    }
+
+    .site-title {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: clamp(3rem, 6.5vw, 5.5rem);
+      font-weight: 400;
+      color: var(--text-primary);
+      margin-bottom: 20px;
+      text-align: center;
+      line-height: 1.1;
+    }
+
+    .tagline {
+      font-family: 'DM Mono', monospace;
+      font-size: clamp(0.85rem, 1.6vw, 1.15rem);
+      font-weight: 400;
+      color: var(--text-secondary);
+      margin-bottom: 48px;
+      text-align: center;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 48px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 140px;
+      padding: 14px 36px;
+      font-family: 'Inclusive Sans', sans-serif;
+      font-size: clamp(0.9rem, 1.4vw, 1.1rem);
+      font-weight: 400;
+      color: var(--text-primary);
+      text-align: center;
+      text-decoration: none;
+      border: 1px solid var(--button-stroke);
+      border-radius: 18px;
+      background: transparent;
+      cursor: pointer;
+      transition: background 0.25s, color 0.25s, border-color 0.25s;
+    }
+
+    .btn:hover {
+      background: var(--text-primary);
+      color: var(--bg);
+      border-color: var(--text-primary);
+    }
+
+    .footer-links {
+      font-family: 'DM Mono', monospace;
+      font-size: clamp(0.75rem, 1.2vw, 0.95rem);
+      font-weight: 400;
+      color: var(--text-secondary);
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .footer-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .footer-links a:hover { color: var(--text-primary); }
+    .footer-links .sep { user-select: none; }
+
+    /* ── About Overlay ── */
+    .about-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .about-overlay.active {
+      pointer-events: auto;
+      opacity: 1;
+    }
+    .about-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(56, 75, 61, 0.18);
+      cursor: pointer;
+    }
+    .about-panel {
+      position: relative;
+      z-index: 51;
+      width: 92vw;
+      max-width: 1060px;
+      max-height: 80vh;
+      background: var(--bg);
+      border-radius: 24px 24px 0 0;
+      padding: 36px 52px 36px;
+      transform: translateY(100%);
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .about-overlay.active .about-panel {
+      transform: translateY(0);
+    }
+    .about-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .about-heading {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+      font-weight: 400;
+      color: var(--text-primary);
+    }
+    .about-close {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      background: none;
+      border: 1px solid var(--button-stroke);
+      border-radius: 14px;
+      padding: 8px 24px;
+      cursor: pointer;
+      transition: background 0.25s, color 0.25s, border-color 0.25s;
+    }
+    .about-close:hover {
+      background: var(--text-primary);
+      color: var(--bg);
+      border-color: var(--text-primary);
+    }
+    .about-body {
+      display: flex;
+      gap: 40px;
+      align-items: flex-start;
+      flex: 1;
+      min-height: 0;
+    }
+    .about-text {
+      flex: 1;
+      min-width: 0;
+    }
+    .about-text p {
+      font-family: 'DM Mono', monospace;
+      font-size: clamp(0.82rem, 1.3vw, 0.95rem);
+      font-weight: 400;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      margin-bottom: 1em;
+    }
+    .about-text p:last-child {
+      margin-bottom: 0;
+    }
+    .about-photos {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 10px;
+      min-width: 0;
+      min-height: 0;
+      align-self: stretch;
+    }
+    .about-photos img {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      object-fit: cover;
+      border-radius: 10px;
+      display: block;
+    }
+
+    /* ── Shop Overlay ── */
+    .shop-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .shop-overlay.active {
+      pointer-events: auto;
+      opacity: 1;
+    }
+    .shop-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(56, 75, 61, 0.18);
+      cursor: pointer;
+    }
+    .shop-panel {
+      position: relative;
+      z-index: 51;
+      width: 94vw;
+      max-width: 1120px;
+      max-height: 85vh;
+      background: var(--bg);
+      border-radius: 24px 24px 0 0;
+      padding: 32px 48px 28px;
+      transform: translateY(100%);
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+    .shop-overlay.active .shop-panel {
+      transform: translateY(0);
+    }
+    .shop-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+    .shop-header-btn {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      background: none;
+      border: 1px solid var(--button-stroke);
+      border-radius: 14px;
+      padding: 8px 24px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.25s, color 0.25s, border-color 0.25s;
+    }
+    .shop-header-btn:hover {
+      background: var(--text-primary);
+      color: var(--bg);
+      border-color: var(--text-primary);
+    }
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      flex: 1;
+      min-height: 0;
+    }
+    .shop-item {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .shop-item img {
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.3s ease;
+    }
+    .shop-item:hover img {
+      transform: scale(1.03);
+    }
+    .shop-item figcaption {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+    }
+    .shop-item figcaption span {
+      font-family: 'DM Mono', monospace;
+      font-size: clamp(0.7rem, 1vw, 0.85rem);
+      color: var(--text-primary);
+      background: var(--bg);
+      border: 1px solid var(--button-stroke);
+      border-radius: 12px;
+      padding: 6px 16px;
+      display: inline-block;
+    }
+    .shop-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 20px;
+      padding-top: 8px;
+    }
+    .shop-footer-right {
+      display: flex;
+      gap: 10px;
+    }
+    .shop-footer a {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      text-decoration: none;
+      border: 1px solid var(--button-stroke);
+      border-radius: 12px;
+      padding: 6px 18px;
+      transition: background 0.25s, color 0.25s, border-color 0.25s;
+    }
+    .shop-footer a:hover {
+      background: var(--text-primary);
+      color: var(--bg);
+      border-color: var(--text-primary);
+    }
+
+    /* ── Product Detail Overlay ── */
+    .product-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .product-overlay.active {
+      pointer-events: auto;
+      opacity: 1;
+    }
+    .product-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(56, 75, 61, 0.22);
+      cursor: pointer;
+    }
+    .product-panel {
+      position: relative;
+      z-index: 56;
+      width: 94vw;
+      max-width: 1060px;
+      height: 85vh;
+      background: var(--bg);
+      border-radius: 24px 24px 0 0;
+      padding: 32px 48px 40px;
+      transform: translateY(100%);
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .product-overlay.active .product-panel {
+      transform: translateY(0);
+    }
+    .product-close-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 16px;
+      flex-shrink: 0;
+    }
+    .product-close {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      background: none;
+      border: 1px solid var(--button-stroke);
+      border-radius: 14px;
+      padding: 8px 24px;
+      cursor: pointer;
+      transition: background 0.25s, color 0.25s, border-color 0.25s;
+    }
+    .product-close:hover {
+      background: var(--text-primary);
+      color: var(--bg);
+      border-color: var(--text-primary);
+    }
+    .product-body {
+      display: flex;
+      gap: 40px;
+      flex: 1;
+      min-height: 0;
+    }
+    /* Scrollable photo column */
+    .product-photos {
+      flex: 1;
+      min-width: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-right: 8px;
+    }
+    .product-photos::-webkit-scrollbar {
+      width: 4px;
+    }
+    .product-photos::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .product-photos::-webkit-scrollbar-thumb {
+      background: var(--button-stroke);
+      border-radius: 4px;
+    }
+    .product-photos img {
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      border-radius: 12px;
+      display: block;
+      flex-shrink: 0;
+    }
+    /* Legacy gallery (for other products that still use slideshow) */
+    .product-gallery-wrap {
+      flex: 1;
+      min-width: 0;
+    }
+    .product-gallery {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .product-gallery img {
+      width: 100%;
+      display: block;
+      border-radius: 12px;
+      object-fit: cover;
+    }
+    .product-gallery img:not(.gallery-active) {
+      display: none;
+    }
+    .gallery-nav {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 50%;
+      cursor: pointer;
+      background: none;
+      border: none;
+      opacity: 0;
+    }
+    .gallery-nav.prev { left: 0; cursor: w-resize; }
+    .gallery-nav.next { right: 0; cursor: e-resize; }
+    .gallery-dots {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .gallery-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--button-stroke);
+      border: none;
+      cursor: pointer;
+      transition: background 0.2s;
+      padding: 0;
+    }
+    .gallery-dot.active {
+      background: var(--text-primary);
+    }
+    /* Fixed info column (no scroll) */
+    .product-info {
+      flex: 1;
+      min-width: 0;
+      padding-top: 0.5rem;
+      flex-shrink: 0;
+    }
+    .product-title {
+      font-family: 'DM Mono', monospace;
+      font-size: clamp(0.9rem, 1.4vw, 1.05rem);
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 24px;
+    }
+    .product-variant-label {
+      font-family: 'DM Mono', monospace;
+      font-size: clamp(0.82rem, 1.2vw, 0.95rem);
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+    }
+    .product-desc {
+      font-family: 'DM Mono', monospace;
+      font-size: clamp(0.78rem, 1.1vw, 0.88rem);
+      font-weight: 400;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      margin-bottom: 16px;
+    }
+    .product-buy {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.85rem;
+      color: var(--text-primary);
+      background: none;
+      border: 1px solid var(--button-stroke);
+      border-radius: 14px;
+      padding: 10px 28px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.25s, color 0.25s, border-color 0.25s;
+      margin-bottom: 28px;
+    }
+    .product-buy:hover {
+      background: var(--text-primary);
+      color: var(--bg);
+      border-color: var(--text-primary);
+    }
+
+    @media (max-width: 860px) {
+      .product-body {
+        flex-direction: column;
+        gap: 24px;
+      }
+      .product-panel {
+        padding: 28px 32px 36px;
+      }
+    }
+    @media (max-width: 600px) {
+      .product-panel {
+        width: 100vw;
+        padding: 24px 20px 28px;
+        border-radius: 20px 20px 0 0;
+      }
+    }
+
+    /* ── Info Overlay (Terms / Shipping) ── */
+    .info-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .info-overlay.active {
+      pointer-events: auto;
+      opacity: 1;
+    }
+    .info-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(56, 75, 61, 0.22);
+      cursor: pointer;
+    }
+    .info-panel {
+      position: relative;
+      z-index: 61;
+      width: 88vw;
+      max-width: 720px;
+      max-height: 82vh;
+      background: var(--bg);
+      border-radius: 24px 24px 0 0;
+      padding: 36px 52px 44px;
+      transform: translateY(100%);
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow-y: auto;
+    }
+    .info-overlay.active .info-panel {
+      transform: translateY(0);
+    }
+    .info-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+    .info-heading {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 400;
+      color: var(--text-primary);
+    }
+    .info-close {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      background: none;
+      border: 1px solid var(--button-stroke);
+      border-radius: 14px;
+      padding: 8px 24px;
+      cursor: pointer;
+      transition: background 0.25s, color 0.25s, border-color 0.25s;
+    }
+    .info-close:hover {
+      background: var(--text-primary);
+      color: var(--bg);
+      border-color: var(--text-primary);
+    }
+    .info-updated {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.8rem;
+      font-style: italic;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+    }
+    .info-body p {
+      font-family: 'DM Mono', monospace;
+      font-size: clamp(0.78rem, 1.2vw, 0.9rem);
+      font-weight: 400;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      margin-bottom: 1.1em;
+    }
+    .info-body p strong {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+    .info-body p a {
+      color: var(--text-primary);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    /* ── Collaborations Overlay ── */
+    .collab-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .collab-overlay.active {
+      pointer-events: auto;
+      opacity: 1;
+    }
+    .collab-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(56, 75, 61, 0.18);
+      cursor: pointer;
+    }
+    .collab-panel {
+      position: relative;
+      z-index: 51;
+      width: 92vw;
+      max-width: 900px;
+      max-height: 88vh;
+      background: var(--bg);
+      border-radius: 24px 24px 0 0;
+      padding: 36px 52px 44px;
+      transform: translateY(100%);
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow-y: auto;
+    }
+    .collab-overlay.active .collab-panel {
+      transform: translateY(0);
+    }
+    .collab-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+    .collab-heading {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 400;
+      color: var(--text-primary);
+    }
+    .collab-close {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      background: none;
+      border: 1px solid var(--button-stroke);
+      border-radius: 14px;
+      padding: 8px 24px;
+      cursor: pointer;
+      transition: background 0.25s, color 0.25s, border-color 0.25s;
+    }
+    .collab-close:hover {
+      background: var(--text-primary);
+      color: var(--bg);
+      border-color: var(--text-primary);
+    }
+    .collab-body p {
+      font-family: 'DM Mono', monospace;
+      font-size: clamp(0.78rem, 1.2vw, 0.9rem);
+      font-weight: 400;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      margin-bottom: 1.1em;
+    }
+    .collab-body p strong {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+    .collab-body p a {
+      color: var(--text-primary);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .collab-section-title {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: clamp(1.2rem, 2.2vw, 1.6rem);
+      font-weight: 400;
+      color: var(--text-primary);
+      margin-top: 28px;
+      margin-bottom: 14px;
+    }
+    .collab-photos-placeholder {
+      width: 100%;
+      min-height: 180px;
+      border: 1.5px dashed var(--button-stroke);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 20px 0;
+      color: var(--text-secondary);
+      font-family: 'DM Mono', monospace;
+      font-size: 0.85rem;
+    }
+    .collab-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 1.1em 0;
+    }
+    .collab-list li {
+      font-family: 'DM Mono', monospace;
+      font-size: clamp(0.78rem, 1.2vw, 0.9rem);
+      font-weight: 400;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      padding-left: 18px;
+      position: relative;
+      margin-bottom: 6px;
+    }
+    .collab-list li::before {
+      content: '·';
+      position: absolute;
+      left: 4px;
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+    .collab-list li strong {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+    .collab-inquire {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.85rem;
+      color: var(--text-primary);
+      background: none;
+      border: 1px solid var(--button-stroke);
+      border-radius: 14px;
+      padding: 10px 28px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.25s, color 0.25s, border-color 0.25s;
+      margin-top: 8px;
+    }
+    .collab-inquire:hover {
+      background: var(--text-primary);
+      color: var(--bg);
+      border-color: var(--text-primary);
+    }
+
+    @media (max-width: 860px) {
+      .about-body {
+        flex-direction: column;
+        gap: 32px;
+      }
+      .about-panel {
+        padding: 36px 32px 40px;
+      }
+      .about-photos {
+        max-width: 420px;
+      }
+      .shop-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .content { padding: 40px 20px; }
+      .logo { width: 120px; }
+      .buttons {
+        flex-direction: column;
+        gap: 12px;
+        width: 100%;
+        max-width: 280px;
+      }
+      .btn { width: 100%; }
+      .about-panel {
+        width: 100vw;
+        padding: 28px 24px 32px;
+        border-radius: 20px 20px 0 0;
+      }
+      .about-photos {
+        gap: 8px;
+      }
+      .shop-panel {
+        width: 100vw;
+        padding: 24px 20px 24px;
+        border-radius: 20px 20px 0 0;
+      }
+      .shop-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      .info-panel {
+        width: 100vw;
+        padding: 28px 24px 32px;
+        border-radius: 20px 20px 0 0;
+      }
+      .collab-panel {
+        width: 100vw;
+        padding: 28px 24px 32px;
+        border-radius: 20px 20px 0 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Back canvas layer — objects behind text -->
+  <div id="layerBack"></div>
+
+  <!-- Main Content -->
+  <main class="content">
+    <img src="Website Final v2.png" alt="Types & Tomes logo" class="logo">
+    <h1 class="site-title">Types & Tomes</h1>
+    <p class="tagline">A little shop for the for readers, typists, and crafters.</p>
+    <nav class="buttons">
+      <a href="#" class="btn" id="aboutBtn">ABOUT</a>
+      <a href="#" class="btn" id="shopBtn">SHOP</a>
+    </nav>
+    <div class="footer-links">
+      <a href="https://instagram.com/typesandtomes" target="_blank" rel="noopener">Instagram</a>
+      <span class="sep">&nbsp;/&nbsp;</span>
+      <a href="mailto:typesandtomes@gmail.com">Contact</a>
+      <span class="sep">&nbsp;/&nbsp;</span>
+      <a href="#" id="collabBtn">Collaborations</a>
+      <span class="sep">&nbsp;/&nbsp;</span>
+      <a href="https://open.spotify.com/playlist/4YgWkzBBlpIdBo7s6FUy2R?si=y3bSpEwpRja3kX3k1JM-9w&pi=hDDNS-PlTyCEZ" target="_blank" rel="noopener">Spotify</a>
+    </div>
+  </main>
+
+  <!-- About Overlay -->
+  <div class="about-overlay" id="aboutOverlay">
+    <div class="about-backdrop" id="aboutBackdrop"></div>
+    <div class="about-panel">
+      <div class="about-header">
+        <h2 class="about-heading">About</h2>
+        <button class="about-close" id="aboutClose">Close</button>
+      </div>
+      <div class="about-body">
+        <div class="about-text">
+          <p>Hi! I'm Amy, a biochemist turned digital designer, and the creator behind Types & Tomes. Welcome to my creative corner in this vast net ♡</p>
+          <p>The name Types & Tomes comes from two of my favorite hobbies — building mechanical keyboards (types) and getting lost in books (tomes).</p>
+          <p>What began in 2023 as my cozy creative corner to heal and rediscover myself has grown into a wonderfully messy adventure. My ideas kept multiplying and so did my excitement to share them with others. Now you can find me sharing my creations at workshops and markets. Hope to see you there!</p>
+          <p>I also host Chinese knotting workshops and brand activations in the Bay Area and Sacramento. <a href="#" class="collab-link">Learn more →</a></p>
+        </div>
+        <div class="about-photos">
+          <img src="received_10156784461448942---Amy-Wong.jpeg" alt="Amy at bookshelf">
+          <img src="000020150008.jpg" alt="At the market">
+          <img src="Screenshot-2025-11-04-141832.png" alt="Amy with bunny ears">
+          <img src="529Haus - Renewal & Intentions-061.jpg" alt="Amy holding books">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shop Overlay -->
+  <div class="shop-overlay" id="shopOverlay">
+    <div class="shop-backdrop" id="shopBackdrop"></div>
+    <div class="shop-panel">
+      <div class="shop-header">
+        <span class="shop-header-btn" style="visibility: hidden;">Cart</span>
+        <button class="shop-header-btn" id="shopClose">Close</button>
+      </div>
+      <div class="shop-grid">
+        <figure class="shop-item" data-open-product="productKnotKit">
+          <img src="knotkit-1.png" alt="Make a Little Luck Knot DIY Kit">
+          <figcaption><span>Make a Little Luck Knot DIY Kit — $20</span></figcaption>
+        </figure>
+      </div>
+      <div class="shop-footer">
+        <div style="font-family:'DM Mono',monospace;font-size:clamp(0.78rem,1.1vw,0.88rem);color:var(--text-secondary);">Looking to host a workshop or brand activation? <a href="#" class="collab-link" style="color:var(--text-primary);text-decoration:underline;text-underline-offset:2px;">Let's collaborate →</a></div>
+        <div class="shop-footer-right">
+          <a href="#" id="termsBtn">Terms</a>
+          <a href="#" id="shippingBtn">Shipping</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product Detail: Make a Little Luck Knot DIY Kit -->
+  <div class="product-overlay" id="productKnotKit">
+    <div class="product-backdrop" data-close-product="productKnotKit"></div>
+    <div class="product-panel">
+      <div class="product-close-row">
+        <button class="product-close" data-close-product="productKnotKit">Close</button>
+      </div>
+      <div class="product-body">
+        <div class="product-photos">
+          <img src="knotkit-1.png" alt="Good Luck Knot DIY Kit">
+          <img src="knotkit-2.png" alt="Kit contents laid out">
+          <img src="knotkit-3.png" alt="Instruction zine details">
+        </div>
+        <div class="product-info">
+          <p class="product-title">Make a Little Luck — Good Luck Knot DIY Kit</p>
+          <p class="product-variant-label">Physical DIY Kit — $20</p>
+          <p class="product-desc">Learn Chinese knotting with a beginner-friendly DIY kit. You'll tie a traditional Good Luck Knot with the provided red cord, guided by an illustrated instruction zine I designed and handbound myself. The full kit makes one finished knot charm in about an hour. The o-ring lets you take your finished knot with you wherever you go, and the zine stays with you for every knot after. No prior experience needed. A good first craft, a good gift, a good quiet afternoon.</p>
+          <a href="https://www.paypal.com/ncp/payment/MAX7CY33EFYXA" target="_blank" rel="noopener" class="product-buy">Buy Physical Kit</a>
+          <p class="product-variant-label">Digital DIY Kit — $8</p>
+          <p class="product-desc">The full Good Luck Knot instruction zine as a downloadable PDF, a beginner's guide to Chinese knotting you can print at home. Follow along at your own pace, reprint whenever, and keep it forever. A quiet little craft for whenever you need it.</p>
+          <a href="https://www.paypal.com/ncp/payment/4YXTAU97GSP6J" target="_blank" rel="noopener" class="product-buy">Buy Digital</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Collaborations Overlay -->
+  <div class="collab-overlay" id="collabOverlay">
+    <div class="collab-backdrop" id="collabBackdrop"></div>
+    <div class="collab-panel">
+      <div class="collab-header">
+        <h2 class="collab-heading">Collaborations & Events</h2>
+        <button class="collab-close" id="collabClose">Close</button>
+      </div>
+      <div class="collab-body">
+        <p>I host in-person Chinese knotting experiences in the San Francisco Bay Area and Sacramento for everything from in-store brand activations to hands-on workshops for teams. Sessions can be built around the traditional Good Luck Knot or tailored to a specific knot that fits your brand, product, or campaign. Every guest leaves with a finished charm they made themselves.</p>
+
+        <div class="collab-photos-placeholder">Photos coming soon</div>
+
+        <h3 class="collab-section-title">Brand Activations & In-Store Events</h3>
+        <p>Pop-up knotting moments for brick-and-mortar stores, launches, and cultural programming.</p>
+        <p><strong>Good for:</strong></p>
+        <ul class="collab-list">
+          <li>Lunar New Year and Chinese New Year programming</li>
+          <li>AAPI Heritage Month events</li>
+          <li>Mid-Autumn Festival and other Chinese holiday programming</li>
+          <li>Product launches with a craft or heritage tie-in</li>
+          <li>Seasonal in-store events</li>
+          <li>Gift-with-purchase activations</li>
+          <li>Outdoor and adventure retail — knot-tying is a natural fit for climbing, sailing, and camping brands</li>
+          <li>Cultural moments that deserve more than a window display</li>
+        </ul>
+        <p><strong>Format</strong> I set up a knotting station in your space for 3 to 4 hours. Customers drop in, tie a knot with me, and walk out with a finished charm. Expect to engage 30 to 60 guests in a typical afternoon depending on foot traffic.</p>
+        <p><strong>What I bring</strong> All materials, signage, and a printed instruction zine for every guest. Custom cord colors, co-branded zines, and custom knot selection available as add-ons to align with your brand or campaign.</p>
+        <p><strong>Investment</strong> Activations are priced based on format, duration, scale, and custom elements. Please inquire with your event details for a tailored quote.</p>
+
+        <h3 class="collab-section-title">Workshops for Teams</h3>
+        <p>Hands-on group sessions for offsites, employee resource groups, and cultural programming at your office.</p>
+        <p><strong>Good for:</strong></p>
+        <ul class="collab-list">
+          <li>Lunar New Year and Chinese New Year activations</li>
+          <li>AAPI Heritage Month events</li>
+          <li>Mid-Autumn Festival and other Chinese holiday programming</li>
+          <li>Team offsites and team-building events</li>
+          <li>Employee resource group programming</li>
+          <li>Client appreciation events</li>
+          <li>Outdoor and adventure company offsites — a hands-on craft that ties into the culture of knots, rope, and the outdoors</li>
+        </ul>
+        <p><strong>Format</strong> 60 to 90 minute in-person workshops at your space. I bring all materials — cord, o-rings, and a printed instruction zine for every participant. Groups of 10 to 30.</p>
+        <p><strong>Pricing</strong> Starts at $850 for groups up to 10. Larger groups, custom knots, and custom formats quoted on request.</p>
+
+        <h3 class="collab-section-title">Booking</h3>
+        <p>Lunar New Year dates book out by early December. For all other events, please inquire at least 3 weeks in advance. Available for in-person events in the San Francisco Bay Area and Sacramento.</p>
+        <a href="mailto:typesandtomes@gmail.com" class="collab-inquire">Inquire →</a>
+
+        <h3 class="collab-section-title">Past Collaborations</h3>
+        <div class="collab-photos-placeholder">Logos and photos coming soon</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Terms Overlay -->
+  <div class="info-overlay" id="termsOverlay">
+    <div class="info-backdrop" id="termsBackdrop"></div>
+    <div class="info-panel">
+      <div class="info-header">
+        <h2 class="info-heading">Terms & Conditions</h2>
+        <button class="info-close" id="termsClose">Close</button>
+      </div>
+      <p class="info-updated">Last updated: March 2026</p>
+      <div class="info-body">
+        <p><strong>General</strong> By placing an order through typesandtomes.com you agree to the following terms. All products are handmade in small batches and may vary slightly from photos — this is part of their charm.</p>
+        <p><strong>Orders & Payment</strong> All prices are listed in USD. Payment is processed securely through Stripe. Orders are confirmed once payment is received.</p>
+        <p><strong>Made to Order</strong> Knot charms and fidget charms are made to order based on your preferences. Please allow 5–7 business days for production before shipping.</p>
+        <p><strong>Shipping</strong> Orders ship domestically within the US via USPS. A flat shipping rate of $5 applies to all physical orders. Tracking information will be provided once your order ships. Types & Tomes is not responsible for delays or lost packages once in USPS custody.</p>
+        <p><strong>Digital Downloads</strong> Digital products are delivered via a link in your order confirmation email. All sales of digital products are final. If you experience issues accessing your download please contact me directly.</p>
+        <p><strong>Returns & Exchanges</strong> Due to the handmade and made-to-order nature of my products, I do not accept returns or exchanges unless an item arrives damaged or defective. If there is an issue with your order please reach out within 7 days of delivery.</p>
+        <p><strong>Order Notes & Custom Requests</strong> For products requiring a selection (such as wrapped books or custom charms), please leave your preference in the order notes at checkout. I'll follow up if anything is unavailable.</p>
+        <p><strong>Contact</strong> For any questions or concerns reach out at <a href="mailto:typesandtomes@gmail.com">typesandtomes@gmail.com</a> — I aim to respond within 2 business days.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shipping Overlay -->
+  <div class="info-overlay" id="shippingOverlay">
+    <div class="info-backdrop" id="shippingBackdrop"></div>
+    <div class="info-panel">
+      <div class="info-header">
+        <h2 class="info-heading">Shipping Policy</h2>
+        <button class="info-close" id="shippingClose">Close</button>
+      </div>
+      <p class="info-updated">Last updated: March 2026</p>
+      <div class="info-body">
+        <p><strong>Processing Time</strong> Ready-to-ship items are packed and sent within 3–5 business days of order confirmation. Made-to-order items — including knot charms and fidget charms — require 5–7 business days for production before shipping.</p>
+        <p><strong>Shipping Method & Rates</strong> All orders ship domestically within the US via USPS. A flat shipping rate of $5 applies to all physical orders. International shipping is not available at this time.</p>
+        <p><strong>Delivery Times</strong> Once shipped, standard USPS delivery typically takes 3–7 business days depending on your location. Tracking information will be emailed to you once your order is on its way.</p>
+        <p><strong>Digital Downloads</strong> Digital products do not ship. Your download link will be delivered automatically to the email address used at checkout immediately after payment is confirmed.</p>
+        <p><strong>Lost or Delayed Packages</strong> Types & Tomes is not responsible for delays, lost packages, or damage once an order has been handed off to USPS. If your package is significantly delayed or marked as lost, please reach out and I'll do my best to help resolve it.</p>
+        <p><strong>Contact</strong> Questions about your order? Reach out at <a href="mailto:typesandtomes@gmail.com">typesandtomes@gmail.com</a> and I'll get back to you within 2 business days.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Front canvas layer — objects in front of text -->
+  <div id="layerFront"></div>
+
+  <script>
+  // ── About Overlay Logic ──
+  const aboutOverlay = document.getElementById('aboutOverlay');
+  const aboutBtn = document.getElementById('aboutBtn');
+  const aboutClose = document.getElementById('aboutClose');
+  const aboutBackdrop = document.getElementById('aboutBackdrop');
+
+  function openAbout(e) {
+    e.preventDefault();
+    aboutOverlay.classList.add('active');
+  }
+  function closeAbout() {
+    aboutOverlay.classList.remove('active');
+  }
+
+  aboutBtn.addEventListener('click', openAbout);
+  aboutClose.addEventListener('click', closeAbout);
+  aboutBackdrop.addEventListener('click', closeAbout);
+
+  // ── Shop Overlay Logic ──
+  const shopOverlay = document.getElementById('shopOverlay');
+  const shopBtn = document.getElementById('shopBtn');
+  const shopClose = document.getElementById('shopClose');
+  const shopBackdrop = document.getElementById('shopBackdrop');
+
+  function openShop(e) {
+    e.preventDefault();
+    shopOverlay.classList.add('active');
+  }
+  function closeShop() {
+    shopOverlay.classList.remove('active');
+  }
+
+  shopBtn.addEventListener('click', openShop);
+  shopClose.addEventListener('click', closeShop);
+  shopBackdrop.addEventListener('click', closeShop);
+
+  // ── Terms Overlay Logic ──
+  const termsOverlay = document.getElementById('termsOverlay');
+  const termsBtn = document.getElementById('termsBtn');
+  const termsClose = document.getElementById('termsClose');
+  const termsBackdrop = document.getElementById('termsBackdrop');
+
+  function openTerms(e) { e.preventDefault(); termsOverlay.classList.add('active'); }
+  function closeTerms() { termsOverlay.classList.remove('active'); }
+
+  termsBtn.addEventListener('click', openTerms);
+  termsClose.addEventListener('click', closeTerms);
+  termsBackdrop.addEventListener('click', closeTerms);
+
+  // ── Shipping Overlay Logic ──
+  const shippingOverlay = document.getElementById('shippingOverlay');
+  const shippingBtn = document.getElementById('shippingBtn');
+  const shippingClose = document.getElementById('shippingClose');
+  const shippingBackdrop = document.getElementById('shippingBackdrop');
+
+  function openShipping(e) { e.preventDefault(); shippingOverlay.classList.add('active'); }
+  function closeShipping() { shippingOverlay.classList.remove('active'); }
+
+  shippingBtn.addEventListener('click', openShipping);
+  shippingClose.addEventListener('click', closeShipping);
+  shippingBackdrop.addEventListener('click', closeShipping);
+
+  // ── Collaborations Overlay Logic ──
+  const collabOverlay = document.getElementById('collabOverlay');
+  const collabBtn = document.getElementById('collabBtn');
+  const collabClose = document.getElementById('collabClose');
+  const collabBackdrop = document.getElementById('collabBackdrop');
+
+  function openCollab(e) { e.preventDefault(); collabOverlay.classList.add('active'); }
+  function closeCollab() { collabOverlay.classList.remove('active'); }
+
+  collabBtn.addEventListener('click', openCollab);
+  collabClose.addEventListener('click', closeCollab);
+  collabBackdrop.addEventListener('click', closeCollab);
+
+  // Collab links from About and Shop pages
+  document.querySelectorAll('.collab-link').forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      closeAbout();
+      closeShop();
+      collabOverlay.classList.add('active');
+    });
+  });
+
+  // ── Product Detail Overlay Logic ──
+  document.querySelectorAll('[data-open-product]').forEach(el => {
+    el.addEventListener('click', () => {
+      const id = el.dataset.openProduct;
+      const overlay = document.getElementById(id);
+      if (overlay) overlay.classList.add('active');
+    });
+  });
+
+  document.querySelectorAll('[data-close-product]').forEach(el => {
+    el.addEventListener('click', () => {
+      const id = el.dataset.closeProduct;
+      const overlay = document.getElementById(id);
+      if (overlay) overlay.classList.remove('active');
+    });
+  });
+
+  // ── Gallery Slideshow Logic ──
+  document.querySelectorAll('[data-gallery]').forEach(gallery => {
+    const imgs = gallery.querySelectorAll('img');
+    const key = gallery.dataset.gallery;
+    const dotsContainer = document.querySelector(`[data-gallery-dots="${key}"]`);
+    const dots = dotsContainer ? dotsContainer.querySelectorAll('.gallery-dot') : [];
+    let idx = 0;
+
+    function showSlide(i) {
+      idx = (i + imgs.length) % imgs.length;
+      imgs.forEach(img => img.classList.remove('gallery-active'));
+      imgs[idx].classList.add('gallery-active');
+      dots.forEach((d, j) => d.classList.toggle('active', j === idx));
+    }
+
+    gallery.querySelectorAll('.gallery-nav').forEach(btn => {
+      btn.addEventListener('click', () => showSlide(idx + parseInt(btn.dataset.dir)));
+    });
+
+    dots.forEach((dot, j) => {
+      dot.addEventListener('click', () => showSlide(j));
+    });
+  });
+
+  function closeAllProducts() {
+    document.querySelectorAll('.product-overlay.active').forEach(o => o.classList.remove('active'));
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeAbout(); closeShop(); closeCollab(); closeTerms(); closeShipping(); closeAllProducts(); }
+  });
+  </script>
+
+  <script>
+  // ─────────────────────────────────────────────
+  // OBJECTS CONFIG
+  // src    — path to PNG (transparent background)
+  // size   — display size in px
+  // layer  — 'back' sits behind content, 'front' passes in front
+  // behavior — 'drift' (slow glide + float),
+  //            'bounce' (bounces off edges),
+  //            'rotate' (drifts with more spin)
+  // ─────────────────────────────────────────────
+  const OBJECTS = [
+    { id: 'star',    src: 'Star.png',    size: 110, layer: 'front', behavior: 'bounce'  },
+    { id: 'cloud',   src: 'Cloud.png',   size: 150, layer: 'back',  behavior: 'drift'   },
+    { id: 'moon',    src: 'Moon.png',    size: 130, layer: 'back',  behavior: 'rotate'  },
+    { id: 'book',    src: 'Book.png',    size: 130, layer: 'back',  behavior: 'drift'   },
+    { id: 'bow',     src: 'Bow.png',     size: 140, layer: 'front', behavior: 'drift'   },
+    { id: 'flower',  src: 'Flower.png',  size: 120, layer: 'front', behavior: 'rotate'  },
+    { id: 'keycap',  src: 'Keycap.png',  size: 115, layer: 'back',  behavior: 'bounce'  },
+    { id: 'keycap2', src: 'Keycap2.png', size: 130, layer: 'front', behavior: 'bounce'  },
+    { id: 'knotchain', src: 'Knot Chain.png', size: 135, layer: 'front', behavior: 'drift' },
+  ];
+  // ─────────────────────────────────────────────
+
+  function rand(a, b) { return a + Math.random() * (b - a); }
+
+  function makeCanvas(container) {
+    const c = document.createElement('canvas');
+    c.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;';
+    container.appendChild(c);
+    return c;
+  }
+
+  const layerBack  = document.getElementById('layerBack');
+  const layerFront = document.getElementById('layerFront');
+  const cvBack  = makeCanvas(layerBack);
+  const cvFront = makeCanvas(layerFront);
+  const ctxBack  = cvBack.getContext('2d');
+  const ctxFront = cvFront.getContext('2d');
+
+  function resize() {
+    const dpr = window.devicePixelRatio || 1;
+    [cvBack, cvFront].forEach(cv => {
+      cv.width  = window.innerWidth * dpr;
+      cv.height = window.innerHeight * dpr;
+      cv.getContext('2d').scale(dpr, dpr);
+    });
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  let objs = [];
+
+  function initObjs() {
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+
+    objs = OBJECTS.map(cfg => {
+      // Speed based on behavior
+      const spd = cfg.behavior === 'bounce'
+        ? rand(0.4, 0.8)
+        : rand(0.12, 0.3);
+
+      const ang = rand(0, Math.PI * 2);
+
+      return {
+        ...cfg,
+        x: rand(cfg.size, W - cfg.size),
+        y: rand(cfg.size, H - cfg.size),
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        rot: rand(0, Math.PI * 2),
+        rotSpd: cfg.behavior === 'rotate' ? rand(0.003, 0.008) * (Math.random() > 0.5 ? 1 : -1)
+              : cfg.behavior === 'drift'  ? rand(0.0004, 0.0015) * (Math.random() > 0.5 ? 1 : -1)
+              : rand(0.0002, 0.001) * (Math.random() > 0.5 ? 1 : -1),
+        floatOff: rand(0, Math.PI * 2),
+        floatSpd: rand(0.006, 0.014),
+        opacity: cfg.layer === 'back' ? rand(0.45, 0.7) : rand(0.6, 0.9),
+        img: null,
+      };
+    });
+
+    // Load images
+    objs.forEach(o => {
+      if (o.src) {
+        const img = new Image();
+        img.onload = () => { o.img = img; };
+        img.src = o.src;
+      }
+    });
+  }
+
+  let t = 0;
+
+  function tick() {
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    ctxBack.clearRect(0, 0, W, H);
+    ctxFront.clearRect(0, 0, W, H);
+    t += 0.016;
+
+    objs.forEach(o => {
+      // ── Movement by behavior ──
+      if (o.behavior === 'drift') {
+        o.x += o.vx;
+        o.y += o.vy + Math.sin(t * o.floatSpd + o.floatOff) * 0.25;
+        // Wrap around edges
+        if (o.x < -o.size * 2) o.x = W + o.size;
+        if (o.x > W + o.size * 2) o.x = -o.size;
+        if (o.y < -o.size * 2) o.y = H + o.size;
+        if (o.y > H + o.size * 2) o.y = -o.size;
+
+      } else if (o.behavior === 'bounce') {
+        o.x += o.vx;
+        o.y += o.vy;
+        // Bounce off edges
+        if (o.x < o.size || o.x > W - o.size) o.vx *= -1;
+        if (o.y < o.size || o.y > H - o.size) o.vy *= -1;
+        o.x = Math.max(o.size, Math.min(W - o.size, o.x));
+        o.y = Math.max(o.size, Math.min(H - o.size, o.y));
+
+      } else if (o.behavior === 'rotate') {
+        o.x += o.vx + Math.sin(t * 0.25 + o.floatOff) * 0.2;
+        o.y += o.vy + Math.cos(t * 0.25 + o.floatOff) * 0.2;
+        // Wrap around
+        if (o.x < -o.size * 2) o.x = W + o.size;
+        if (o.x > W + o.size * 2) o.x = -o.size;
+        if (o.y < -o.size * 2) o.y = H + o.size;
+        if (o.y > H + o.size * 2) o.y = -o.size;
+      }
+
+      // ── Rotation always ticks ──
+      o.rot += o.rotSpd;
+
+      // ── Draw ──
+      const ctx = o.layer === 'front' ? ctxFront : ctxBack;
+      ctx.save();
+      ctx.globalAlpha = o.opacity;
+      ctx.translate(o.x, o.y);
+      ctx.rotate(o.rot);
+
+      if (o.img) {
+        ctx.drawImage(o.img, -o.size / 2, -o.size / 2, o.size, o.size);
+      }
+
+      ctx.restore();
+    });
+
+    requestAnimationFrame(tick);
+  }
+
+  // ── Start ──
+  setTimeout(() => {
+    resize();
+    initObjs();
+    tick();
+  }, 150);
+  </script>
+
+</body>
+</html>
