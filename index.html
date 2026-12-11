@@ -1410,6 +1410,70 @@
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') { closeAbout(); closeShop(); closeCollab(); closeTerms(); closeShipping(); closeAllProducts(); }
   });
+
+  // ── Deep links: every panel has a #hash ──
+  // Topmost first (matches z-index), so the URL always names the panel in front.
+  // `under` lists panels that should be open beneath it when arriving from a link.
+  const routes = [
+    { hash: 'terms',          el: termsOverlay,    under: ['shop'] },
+    { hash: 'shipping',       el: shippingOverlay, under: ['shop'] },
+    { hash: 'knot-kit',       el: document.getElementById('productKnotKit'),     under: ['shop'] },
+    { hash: 'made-to-order',  el: document.getElementById('productMadeToOrder'), under: ['shop'] },
+    { hash: 'commissions',    el: document.getElementById('productCommissions'), under: ['shop'] },
+    { hash: 'collaborations', el: collabOverlay,   under: [] },
+    { hash: 'shop',           el: shopOverlay,     under: [] },
+    { hash: 'about',          el: aboutOverlay,    under: [] },
+  ];
+  const byHash = Object.fromEntries(routes.map(r => [r.hash, r]));
+  const baseUrl = () => location.pathname + location.search;   // keeps UTM tags
+  const currentRoute = () => byHash[decodeURIComponent(location.hash.slice(1)).toLowerCase()];
+
+  // URL -> panels (page load, Back/Forward, hand-edited hash). Unknown hashes are ignored.
+  function applyHash() {
+    const raw = location.hash.slice(1);
+    const route = currentRoute();
+    if (raw && !route) return;
+    const want = new Set(route ? [route.hash, ...route.under] : []);
+    routes.forEach(r => r.el.classList.toggle('active', want.has(r.hash)));
+    if (route) {
+      const panel = route.el.querySelector('[class$="-panel"]');
+      if (panel) {
+        panel.setAttribute('tabindex', '-1');
+        panel.style.outline = 'none';
+        panel.focus({ preventScroll: true });
+      }
+    }
+  }
+
+  // Panels -> URL, after any click, Escape or close. One history entry per visit to the
+  // panels, so Back closes them instead of stepping through every panel you opened.
+  function syncHash() {
+    const top = routes.find(r => r.el.classList.contains('active'));
+    const want = top ? '#' + top.hash : '';
+    if (want === location.hash) return;
+    if (!want && !currentRoute()) return;   // nothing open, and no panel hash to clear
+    const ours = history.state && history.state.ttPanel;
+    if (want && !ours && !location.hash) {
+      history.pushState({ ttPanel: true }, '', baseUrl() + want);
+    } else if (want) {
+      history.replaceState(history.state, '', baseUrl() + want);
+    } else if (ours) {
+      history.back();
+    } else {
+      history.replaceState(null, '', baseUrl());
+    }
+  }
+
+  let syncQueued = false;
+  new MutationObserver(() => {
+    if (syncQueued) return;
+    syncQueued = true;
+    queueMicrotask(() => { syncQueued = false; syncHash(); });
+  }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
+
+  window.addEventListener('popstate', applyHash);
+  window.addEventListener('hashchange', applyHash);
+  applyHash();
   </script>
 
   <script>
